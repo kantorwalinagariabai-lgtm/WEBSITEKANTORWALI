@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verifikasi Surat</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;padding:28px;background:#f6f7fb}
+    .box{max-width:720px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    .ok{color:green;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Verifikasi Surat</h2>
+    <p id="info">Memproses verifikasi...</p>
+    <div id="preview"></div>
+  </div>
+
+  <!-- jsPDF (UMD build via CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const name = params.get('name') || 'Unknown';
+    const nik = params.get('nik') || 'Unknown';
+    const id = params.get('id') || '';
+
+    document.getElementById('info').innerHTML = `<span class="ok">Verifikasi diterima</span> — membuat PDF untuk <strong>${name}</strong> (NIK: ${nik})...`;
+
+    // Ambil image tanda tangan (signature.png) lalu ubah ke dataURL
+    async function imageUrlToDataUrl(url) {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    (async () => {
+      try {
+        // Ganti path jika signature berada di folder lain
+        const sigDataUrl = await imageUrlToDataUrl('signature.png');
+
+        // Gunakan jsPDF (UMD)
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+        // Teks header & body
+        doc.setFontSize(16);
+        doc.text('SURAT KETERANGAN', 105, 25, { align: 'center' });
+        doc.setFontSize(11);
+
+        const left = 20;
+        let y = 40;
+        doc.text(`Nama: ${name}`, left, y); y += 8;
+        doc.text(`NIK : ${nik}`, left, y); y += 12;
+
+        // Contoh isi surat (kamu bisa sesuaikan)
+        const isi = `Yang bertanda tangan di bawah ini menerangkan bahwa ${name} dengan NIK ${nik} ...\n\nSurat ini dibuat untuk keperluan administrasi.`;
+        // split text to lines
+        const split = doc.splitTextToSize(isi, 170);
+        doc.text(split, left, y); y += split.length * 7 + 10;
+
+        // Tanda tangan di bagian bawah kanan
+        const sigWidth = 50; // mm
+        const sigX = 130;
+        const sigY = 230; // adjust if needed
+        doc.addImage(sigDataUrl, 'PNG', sigX, sigY, sigWidth, sigWidth * 0.4);
+
+        // Nama admin di bawah tanda tangan
+        doc.text('Admin', sigX, sigY + sigWidth*0.4 + 8);
+        doc.text('(Nama & Tanda Tangan)', sigX, sigY + sigWidth*0.4 + 14);
+
+        // Nama file PDF
+        const filename = `Surat_${name.replace(/\s+/g,'_')}_${nik}.pdf`;
+        doc.save(filename);
+
+        document.getElementById('preview').innerHTML = `<p>PDF berhasil dibuat dan otomatis diunduh: <strong>${filename}</strong></p>`;
+
+      } catch (e) {
+        console.error(e);
+        document.getElementById('info').textContent = 'Gagal membuat PDF. Periksa console.';
+      }
+    })();
+  </script>
+</body>
+</html>

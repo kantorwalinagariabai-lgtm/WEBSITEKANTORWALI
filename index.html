@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Buat Surat - Verifikasi Email</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      background: #f4f6fb;
+    }
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
+      width: 360px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #246bff;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e5de4;
+    }
+    .note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2>Buat Surat</h2>
+    <label>Nama</label>
+    <input id="name" placeholder="Nama lengkap" />
+    <label>NIK</label>
+    <input id="nik" placeholder="NIK (tanpa spasi)" />
+    <button id="btn">Buat Surat & Kirim Verifikasi</button>
+    <p class="note" id="msg"></p>
+  </div>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  
+  <script>
+    // Ganti nilai berikut dengan data EmailJS kamu
+    const EMAILJS_SERVICE_ID = "service_fckolmt";   // contoh: service_xxxxxx
+    const EMAILJS_TEMPLATE_ID = "template_wdj5nmq"; // contoh: template_xxxxxx
+    const EMAILJS_PUBLIC_KEY = "fpWOybTqpi0dDqsyv";   // contoh: Jp1AbCdEf1234
+    const ADMIN_EMAIL = "kantorwalinagariabai@gmail.com";      // opsional (bisa dikirim langsung dari template)
+
+    // Inisialisasi EmailJS
+    (function() {
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+    })();
+
+    // Ambil elemen
+    const btn = document.getElementById("btn");
+    const msg = document.getElementById("msg");
+
+    // Fungsi membuat ID unik surat
+    function makeDocId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    // Event klik tombol
+    btn.addEventListener("click", async () => {
+      const name = document.getElementById("name").value.trim();
+      const nik = document.getElementById("nik").value.trim();
+
+      // Validasi input
+      if (!name || !nik) {
+        msg.textContent = "Isi Nama dan NIK terlebih dahulu.";
+        return;
+      }
+
+      msg.textContent = "Mengirim verifikasi...";
+
+      // Buat ID dan link verifikasi sederhana
+      const id = makeDocId();
+      const verifyLink = `${location.origin}/verify.html?name=${encodeURIComponent(name)}&nik=${encodeURIComponent(nik)}&id=${encodeURIComponent(id)}`;
+
+      // Siapkan parameter untuk template EmailJS
+      const templateParams = {
+        name,
+        nik,
+        verify_link: verifyLink,
+        admin_email: ADMIN_EMAIL
+      };
+
+      try {
+        // Kirim email melalui EmailJS
+        const result = await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+        console.log("EmailJS result:", result);
+        msg.style.color = "green";
+        msg.textContent = "✅ Email verifikasi telah dikirim ke admin.";
+      } catch (err) {
+        console.error("EmailJS Error:", err);
+        msg.style.color = "red";
+        msg.textContent = "❌ Gagal mengirim verifikasi. Periksa console browser.";
+      }
+    });
+  </script>
+</body>
+</html>

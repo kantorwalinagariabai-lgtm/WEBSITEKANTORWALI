@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tolak Verifikasi Surat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 360px;
+      animation: fadeIn 0.8s ease;
+    }
+    h2 { color: #d93025; }
+    .fail {
+      color: #c62828;
+      font-weight: bold;
+      margin-top: 16px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>❌ Surat Tidak Diverifikasi</h2>
+    <p id="result">Memproses data...</p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+    const nik = params.get("nik");
+    const id = params.get("id");
+
+    const result = document.getElementById("result");
+
+    if (name && nik && id) {
+      result.innerHTML = `
+        <span class="fail">
+          Surat atas nama <b>${name}</b><br>
+          (NIK: ${nik})<br><br>
+          <u>tidak diverifikasi</u> oleh admin ❌<br><br>
+          ID Dokumen: <code>${id}</code>
+        </span>
+      `;
+    } else {
+      result.innerHTML = `
+        <span style="color:red;font-weight:bold;">
+          ⚠️ Link tidak valid atau data tidak lengkap.
+        </span>
+      `;
+    }
+  </script>
+</body>
+</html>
